@@ -237,6 +237,7 @@ FlyMap.c
 FlyMap.h
 FlyMap.swift
 FootAudio.swift
+French.swift
 FrenzyPlant.metal
 FrenzyPlantSurface.swift
 FrenzyPlantTake.swift

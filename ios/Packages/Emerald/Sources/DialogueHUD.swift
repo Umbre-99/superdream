@@ -289,7 +289,7 @@ final class DialogueHUD: UIView {
     for (index, button) in buttons.enumerated() {
       button.isHidden = choice < 0 || !names.indices.contains(index)
       if button.isHidden { continue }
-      button.setTitle(names[index].uppercased(), for: .normal)
+      button.setTitle(French.label(names[index]).uppercased(), for: .normal)
       button.accessibilityIdentifier = names[index]
       button.accent = choice == Int32(index)
       button.accessibilityTraits = button.accent ? [.button, .selected] : .button

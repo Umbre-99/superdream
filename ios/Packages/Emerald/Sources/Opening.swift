@@ -997,7 +997,7 @@ private struct OpeningInk: OpeningFilm {
     place(box.midX, box.midY + (down ? 2 : 0), down ? 0.94 : 1) {
       let card = box.offsetBy(dx: -box.midX, dy: -box.midY)
       brush(card, selected || down)
-      lettering(title, card.insetBy(dx: 22, dy: 0), min(28, box.height * 0.46))
+      lettering(French.label(title), card.insetBy(dx: 22, dy: 0), min(28, box.height * 0.46))
       if selected {
         place(card.minX + 17 + 2 * sin(time * 4), 0) {
           poly(gold, [-7, -10, 6, 0, -8, 10, -3, 0], 1.2)

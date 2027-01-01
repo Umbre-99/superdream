@@ -76,6 +76,39 @@ static bool label(Core *c, unsigned p, int length, char *out, size_t capacity) {
     return length == 10; // full-length party nicknames omit the terminator
 }
 
+bool battleMessage(char *out, size_t capacity) {
+    if (!out || capacity < 2) return false;
+    out[0] = 0;
+    Core *c = gameReadFrame();
+    if (!c || !c->advanced || c->crc32 != 0x1f1c08fb) return false;
+    size_t used = 0;
+    for (unsigned p = displayed; p < displayed + 300;) {
+        unsigned code = byte(c, p++);
+        if (code == 0xff) {
+            out[used] = 0;
+            return used != 0;
+        }
+        if (code == 0xfc) {
+            switch (byte(c, p++)) {
+            case 1: case 2: case 3: case 5: case 8: p += 1; break;
+            case 4: p += 3; break;
+            case 9: case 10: case 23: case 24: break;
+            case 11: case 16: p += 2; break;
+            default: out[0] = 0; return false;
+            }
+            continue;
+        }
+        if (code == 0xfb) {
+            if (used + 1 >= capacity) break;
+            out[used++] = '\f';
+            continue;
+        }
+        if (!glyph(code == 0xfa ? 0xfe : code, out, capacity, &used)) break;
+    }
+    out[0] = 0;
+    return false;
+}
+
 static bool species(Core *c, BattleMon *m) {
     int id = m->species;
     if (id < 1 || id > 411 || (id > 251 && id < 277)) return false;

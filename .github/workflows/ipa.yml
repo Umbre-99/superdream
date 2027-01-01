@@ -11,6 +11,11 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app
     steps:
       - uses: actions/checkout@v6
+      - name: Check the French display
+        run: |
+          set -eu
+          swiftc ios/Packages/Emerald/Sources/French.swift tools/french/check/main.swift -o "$RUNNER_TEMP/french"
+          "$RUNNER_TEMP/french"
       - name: Prepare
         run: |
           set -eu

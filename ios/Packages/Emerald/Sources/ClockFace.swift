@@ -425,7 +425,7 @@ private struct ClockInk {
     guard plate.mode != BedroomClockMount else { return }
     let l = dial.label
     let t = dial.time
-    text(plate.title, l.midX, l.midY, min(19, l.height * 0.68), 0xfff3d2, l.width - 4)
+    text(French.label(plate.title), l.midX, l.midY, min(19, l.height * 0.68), 0xfff3d2, l.width - 4)
     text(
       plate.display, t.midX - 29, t.midY, min(48, t.height * 0.86), 0xffffff, dial.digitWidth,
       "AvenirNext-DemiBold")
@@ -444,7 +444,7 @@ private struct ClockInk {
       c.setStrokeColor(color(selected ? 0xfff9df : 0x81c3bb))
       c.addPath(CGPath(roundedRect: box, cornerWidth: corner, cornerHeight: corner, transform: nil))
       c.strokePath()
-      text(title, box.midX, box.midY, 17, selected ? 0x192d41 : 0xf6fff2, box.width - 12)
+      text(French.label(title), box.midX, box.midY, 17, selected ? 0x192d41 : 0xf6fff2, box.width - 12)
     }
     if plate.mode == BedroomClockView {
       button(dial.primary.union(dial.leading), plate.right, 1, true)

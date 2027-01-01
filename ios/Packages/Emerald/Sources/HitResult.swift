@@ -300,7 +300,8 @@ private struct HitInk {
       c.translateBy(x: edge + 42, y: 0)
       c.scaleBy(x: -1, y: 1)
     }
-    let lines = page.text.components(separatedBy: "\n")
+    let spoken = French.caption(page.text)
+    let lines = spoken == page.text ? page.text.components(separatedBy: "\n") : [spoken]
     let width = w - (page.trailingCounter ? 119 : 107)
     switch page.kind {
     case HitCritical, HitStrong, HitResisted, HitTotal:

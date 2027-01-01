@@ -53,7 +53,7 @@ final class StartRow: UIButton {
   }
 
   func configure(title: String, symbol: String, selected: Bool) {
-    text.text = title.uppercased()
+    text.text = French.label(title).uppercased()
     accessibilityIdentifier = title
     accessibilityLabel = title
     accessibilityTraits = selected ? [.button, .selected] : .button

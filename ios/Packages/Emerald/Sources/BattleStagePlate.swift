@@ -117,7 +117,7 @@ final class StagePlate: UIControl {
     identity = key
     card = next
     lit = selected
-    let title = NSMutableAttributedString(string: next.name.uppercased())
+    let title = NSMutableAttributedString(string: French.name(next.name).uppercased())
     if let owner = next.owner {
       title.append(NSAttributedString(string: "  " + owner, attributes: [
         .font: plateFont(13), .foregroundColor: tone(next.ally ? 0x93efd0 : 0xffb29a)]))

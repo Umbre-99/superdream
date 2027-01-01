@@ -364,6 +364,9 @@ static inline bool battleOwnsSlot(const BattleFrame *f, int id, int slot) {
 // False clears the output and means use original video. The parent profile
 // still owns game selection, asset coverage and the existing rescue presentation.
 bool battleRead(BattleFrame *out);
+// The whole message behind the visible page, with a form feed between pages.
+// Presentation only. Call on the emulation thread after battleRead succeeds.
+bool battleMessage(char *out, size_t capacity);
 // Resolve a called technique that is absent from all four live move slots.
 bool battleReadMove(int id, BattleMove *out);
 // Physical player party slot, including the pre-battle partner roster.

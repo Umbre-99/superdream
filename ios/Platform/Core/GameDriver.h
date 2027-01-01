@@ -9,6 +9,7 @@ static struct mCore *core;
 #include <mgba/core/blip_buf.h>
 #include <stdatomic.h>
 #include "GameReadImpl.h"
+#include "FrenchText.h"
 
 // Single producer on the emulation thread, single consumer in AVAudioEngine.
 // Indices wrap as unsigned counters. Reset only with the engine stopped.
@@ -82,6 +83,26 @@ bool gameRecognizes(const char *path){
     free(candidate);
     return true;
 }
+// Put the French wording in the cartridge's unused tail, in memory only. The
+// file, its digest and its saves stay those of the original game. Nothing is
+// written unless every pointer and every free byte is the expected one.
+static void speakFrench(void) {
+    if (core->platform(core) != mPLATFORM_GBA) return;
+    uint32_t crc = 0;
+    core->checksum(core, &crc, mCHECKSUM_CRC32);
+    if (crc != frenchCRC) return;
+    const size_t count = sizeof(frenchPointers) / sizeof(frenchPointers[0]);
+    for (size_t i = 0; i < sizeof(frenchText); i++)
+        if (core->rawRead8(core, frenchBase + i, -1) != 0xff) return;
+    for (size_t i = 0; i < count; i++)
+        for (unsigned j = 0; j < 4; j++)
+            if (core->rawRead8(core, frenchPointers[i].at + j, -1) != ((frenchPointers[i].old >> 8 * j) & 255)) return;
+    for (size_t i = 0; i < sizeof(frenchText); i++)
+        core->rawWrite8(core, frenchBase + i, -1, frenchText[i]);
+    for (size_t i = 0; i < count; i++)
+        for (unsigned j = 0; j < 4; j++)
+            core->rawWrite8(core, frenchPointers[i].at + j, -1, ((frenchBase + frenchPointers[i].text) >> 8 * j) & 255);
+}
 _Static_assert(sizeof(color_t)==4,"expected RGBA8");
 static void quiet(struct mLogger*l,int c,enum mLogLevel v,const char*f,va_list args){}
 static struct mLogger logger={quiet,0};
@@ -98,6 +119,7 @@ int gameBoot(const char *rom,const char *save){
     if(!width||!height||width>256||height>224){gameClose();return 0;}
     memset(video,0,sizeof(video));
     core->setVideoBuffer(core,video,width);
+    speakFrench();
     core->reset(core);
     gameClearAudio();
     core->setAudioBufferSize(core,4096);

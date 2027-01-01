@@ -394,6 +394,9 @@ static bool append(char *dst, size_t size, size_t *used, unsigned b) {
     static const char *const punctuation[] = {
         "!", "?", ".", "-", NULL, "…", "“", "”", "‘", "’", "♂", "♀", NULL, ",", NULL, "/"
     };
+    static const char *const accents[0x29] = {
+        [0x01]="À", [0x04]="Ç", [0x05]="È", [0x07]="Ê", [0x16]="à", [0x19]="ç", [0x1a]="è", [0x1c]="ê", [0x1d]="ë", [0x20]="î", [0x21]="ï", [0x24]="ô", [0x25]="œ", [0x26]="ù", [0x28]="û", [0x06]="É"
+    };
     char ascii[2] = {0};
     const char *s = ascii;
     if (b >= 187 && b <= 212) ascii[0] = 'A' + b - 187;
@@ -401,6 +404,8 @@ static bool append(char *dst, size_t size, size_t *used, unsigned b) {
     else if (b >= 161 && b <= 170) ascii[0] = '0' + b - 161;
     else if (b == 0) s = " ";
     else if (b == 0x1b) s = "é";
+    else if (b < 0x29 && accents[b]) s = accents[b];
+    else if (b == 0xf0) s = ":";
     else if (b == 0x5c) s = "(";
     else if (b == 0x5d) s = ")";
     else if (b == 0xfe) s = "\n";

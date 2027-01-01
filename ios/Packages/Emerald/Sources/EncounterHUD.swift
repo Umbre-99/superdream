@@ -287,7 +287,7 @@ private final class Command: UIButton {
     line.backgroundColor = ink(0xffffff, 0.38)
   }
   required init?(coder: NSCoder) { fatalError() }
-  func set(_ text: String, _ pp: String? = nil, safariIndex: Int? = nil) {
+  func set(_ text: String, _ pp: String? = nil, safariIndex: Int? = nil, spoken: String? = nil) {
     main = safariIndex == 0 || text == "Fight"
     secondary = safariIndex.map { $0 > 0 } ?? ["Bag", "Pokémon", "Run"].contains(text)
     let hot = main || ["Yes", "Pound", "Scratch", "Tackle"].contains(text)
@@ -298,8 +298,9 @@ private final class Command: UIButton {
     name.font = actionFont(main ? 55 : secondary ? 24 : 26)
     name.textColor = ink(0xfffcf2)
     detail.textColor = ink(0xffdf91)
-    name.text = (text == "Continue" ? "Continue  ›" : text).uppercased()
-    detail.text = pp
+    let word = spoken ?? French.label(text)
+    name.text = (text == "Continue" ? word + "  ›" : word).uppercased()
+    detail.text = pp.map(French.label)
     accessibilityIdentifier = text
     accessibilityLabel = text
     accessibilityValue = pp
@@ -626,41 +627,41 @@ final class EncounterHUD: UIView {
       actor.textColor = ink(0xffdc67)
       move.text = release.item.uppercased()
     } else if let beat = shot {
-      actor.text = beat.side > 0 ? e.name.uppercased() : e.opponentName.uppercased()
+      actor.text = French.name(beat.side > 0 ? e.name : e.opponentName).uppercased()
       actor.textColor = ink(beat.side > 0 ? 0x83ffd3 : 0xffc08d)
-      move.text = beat.move.rawValue.uppercased()
+      move.text = French.move(beat.move.rawValue).uppercased()
     } else if e.sending {
       banner.alpha = 1
       actor.text = "GO!"
       actor.textColor = ink(0xffdc67)
-      move.text = e.name.uppercased()
+      move.text = French.name(e.name).uppercased()
     } else if result {
       banner.alpha = 1
-      move.text = e.caption
+      move.text = French.caption(e.caption, in: e.duel.active ? e.duel.message : "")
     }
     var options = [String]()
     if let bag {
       let action = bag.actionCount > 0
       let item = Duel.text(bag.label).capitalized
       title.text = action ? Duel.text(bag.detail).replacingOccurrences(of: "\n", with: " ") :
-        (bag.pocket == 1 ? "Poké Balls" : "Items")
+        (bag.pocket == 1 ? "Poké Balls" : "Objets")
       options = action ? ["Use", "Cancel"] : [item, Duel.text(bag.close).capitalized]
     } else if !hidden {
       switch e.mode {
       case 1:
-        title.text = "Choose a partner"
+        title.text = "Choisis un partenaire"
         options = e.partners
       case 2:
-        title.text = "Choose \(e.name)?"
+        title.text = "Choisir \(French.name(e.name)) ?"
         options = ["Yes", "No"]
       case 4:
         title.text =
           lesson == nil && safari == nil
-          ? cartridgeText(0x085c_c9f3, until: 0xfd) + e.name + cartridgeText(0x085c_c9ff)
-          : e.duel.page
+          ? "Que doit faire \(French.name(e.name)) ?"
+          : French.caption(e.duel.page, in: e.duel.message)
         options = safari?.actions ?? ["Fight", "Bag", "Pokémon", "Run"]
       case 5:
-        title.text = "Choose a move"
+        title.text = "Choisis une attaque"
         if e.duel.active {
           options = e.duel.moves.map { $0.name }
         } else {
@@ -669,13 +670,14 @@ final class EncounterHUD: UIView {
           }
         }
         if e.duel.active, let held = e.duel.reorderFrom, options.indices.contains(held) {
-          title.text = "Swap \(options[held]) with…"
+          title.text = "Échanger \(French.move(options[held])) avec…"
         }
       default:
         title.text =
-          !e.duel.active && (e.caption.count < 4 || e.caption == "ZIGZAGOON") ? "A wild Zigzagoon" : e.caption
+          !e.duel.active && (e.caption.count < 4 || e.caption == "ZIGZAGOON") ? "Un Zigzaton sauvage"
+          : French.caption(e.caption, in: e.duel.active ? e.duel.message : "")
         if e.duel.active, HitResult.speaks(e.caption) { title.text = "" }
-        if let gain { title.text = "\(gain.name)   Lv. \(gain.level)" }
+        if let gain { title.text = "\(French.name(gain.name))   N. \(gain.level)" }
         options = e.duel.active && e.duel.choices ? ["Yes","No"] : ["Continue"]
         if recorded || (lesson != nil && !e.duel.waiting) { options = [] }
       }
@@ -690,7 +692,8 @@ final class EncounterHUD: UIView {
         } else if let safari, e.mode == 4 {
           k.set(options[i], i == 0 ? "× \(safari.balls)" : nil, safariIndex: i)
         } else {
-          k.set(options[i], e.mode == 5 ? "\(pp) PP" : (quantity == "" ? nil : quantity))
+          k.set(options[i], e.mode == 5 ? "\(pp) PP" : (quantity == "" ? nil : quantity),
+                spoken: e.mode == 5 ? French.move(options[i]) : e.mode == 1 ? French.name(options[i]) : nil)
         }
         let movable =
           e.mode == 5 && e.duel.active && !demonstrate
@@ -724,7 +727,8 @@ final class EncounterHUD: UIView {
       labels = CGFloat(screen.labels)
       banner.isHidden = true
       headline.frame = bounds
-      headline.show(screen, move: run.move.rawValue, who: run.side > 0 ? e.name : e.opponentName,
+      headline.show(screen, move: French.move(run.move.rawValue),
+                    who: French.name(run.side > 0 ? e.name : e.opponentName),
                     in: bounds.intersection(layout.screen))
     } else {
       headline.isHidden = true

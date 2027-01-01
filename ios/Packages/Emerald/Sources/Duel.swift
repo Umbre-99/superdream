@@ -148,6 +148,8 @@ struct Duel {
   var active = false
   private(set) var cards: (StageCard, StageCard)?
   var allyName = "", foeName = "", trainer = "", page = ""
+  /// The complete English message, for timing the French one.
+  private(set) var message = ""
   var moves = [Attack]()
   var cursor: Int32 = -1
   private var reorder = BattleReorder()
@@ -330,6 +332,8 @@ struct Duel {
     trainer = f.trainer ? Self.text(f.opponent.name).capitalized : ""
     page = Self.text(f.text).replacingOccurrences(of: "\n", with: " ").trimmingCharacters(
       in: .whitespaces)
+    var whole = [CChar](repeating: 0, count: 1024)
+    message = battleMessage(&whole, 1024) ? String(cString: whole) : ""
     // Returning from the nickname keyboard, Emerald retains the old prompt
     // in the print buffer for a few ticks after it has closed the cursor.
     if battleWildSingle(f.flags) || safari != nil, f.menu == BattleNoCursor, !f.printing,
