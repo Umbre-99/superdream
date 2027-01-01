@@ -1,0 +1,39 @@
+name: Build IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  ipa:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_27.2.app
+    steps:
+      - uses: actions/checkout@v6
+      - name: Prepare
+        run: |
+          set -eu
+          command -v cmake || brew install cmake
+          command -v xcodegen || brew install xcodegen
+          xcrun --sdk iphoneos metal --version || xcodebuild -downloadComponent MetalToolchain
+          ./setup
+      - name: Build
+        run: |
+          set -eu
+          xcodebuild -project ios/superdream.xcodeproj -list
+          scheme=$(xcodebuild -project ios/superdream.xcodeproj -list -json | python3 -c "import sys,json; d=json.load(sys.stdin); s=d['project']['schemes']; print(next((x for x in s if 'classic' not in x), s[0]))")
+          echo "scheme=$scheme"
+          xcodebuild -project ios/superdream.xcodeproj -scheme "$scheme" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/DD" COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          APP=$(find "$RUNNER_TEMP/DD/Build/Products/Release-iphoneos" -maxdepth 1 -name '*.app' | head -n 1)
+          echo "app=$APP"
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$APP" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa"
+          zip -r -q "$RUNNER_TEMP/superdream-unsigned.ipa" Payload
+          ls -la "$RUNNER_TEMP/superdream-unsigned.ipa"
+          echo "IPA=$RUNNER_TEMP/superdream-unsigned.ipa" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: superdream-ipa
+          path: ${{ env.IPA }}
