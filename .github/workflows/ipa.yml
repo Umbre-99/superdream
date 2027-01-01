@@ -22,11 +22,12 @@ jobs:
         run: |
           set -eu
           xcodebuild -project ios/superdream.xcodeproj -list
-          scheme=$(xcodebuild -project ios/superdream.xcodeproj -list -json | python3 -c "import sys,json; d=json.load(sys.stdin); s=d['project']['schemes']; print(next((x for x in s if 'classic' not in x), s[0]))")
+          scheme=$(xcodebuild -project ios/superdream.xcodeproj -list -json | python3 -c "import sys,json; s=json.load(sys.stdin)['project']['schemes']; print('superdream classic' if 'superdream classic' in s else ('superdream' if 'superdream' in s else s[0]))")
           echo "scheme=$scheme"
           xcodebuild -project ios/superdream.xcodeproj -scheme "$scheme" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/DD" COMPILER_INDEX_STORE_ENABLE=NO CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
           APP=$(find "$RUNNER_TEMP/DD/Build/Products/Release-iphoneos" -maxdepth 1 -name '*.app' | head -n 1)
           echo "app=$APP"
+          test -n "$APP"
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           cp -R "$APP" "$RUNNER_TEMP/ipa/Payload/"
           cd "$RUNNER_TEMP/ipa"
